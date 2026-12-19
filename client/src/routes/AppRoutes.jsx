@@ -9,6 +9,9 @@ import {
 import AppLayout from "../layouts/AppLayout";
 import AuthLayout from "../layouts/AuthLayout";
 
+import ProtectedRoute from "./ProtectedRoute";
+import GuestRoute from "./GuestRoute";
+
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 
@@ -22,26 +25,30 @@ function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
-                {/* Authentication routes */}
-                <Route element={<AuthLayout />}>
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
+                {/* Routes for unauthenticated users */}
+                <Route element={<GuestRoute />}>
+                    <Route element={<AuthLayout />}>
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/register" element={<Register />} />
+                    </Route>
                 </Route>
 
-                {/* Main application routes */}
-                <Route element={<AppLayout />}>
-                    <Route
-                        path="/"
-                        element={<Navigate to="/dashboard" replace />}
-                    />
+                {/* Routes for authenticated users */}
+                <Route element={<ProtectedRoute />}>
+                    <Route element={<AppLayout />}>
+                        <Route
+                            path="/"
+                            element={<Navigate to="/dashboard" replace />}
+                        />
 
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/knowledge" element={<Knowledge />} />
-                    <Route path="/knowledge/new" element={<CreateEntry />} />
-                    <Route path="/knowledge/:id/edit" element={<EditEntry />} />
+                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/knowledge" element={<Knowledge />} />
+                        <Route path="/knowledge/new" element={<CreateEntry />} />
+                        <Route path="/knowledge/:id/edit" element={<EditEntry />} />
+                    </Route>
                 </Route>
 
-                {/* Fallback route */}
+                {/* Fallback */}
                 <Route path="*" element={<NotFound />} />
             </Routes>
         </BrowserRouter>
