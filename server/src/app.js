@@ -10,6 +10,8 @@ import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { CLIENT_URL } from "./config/env.js";
 
+import knowledgeEntryRoutes from "./routes/knowledgeEntryRoutes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -18,6 +20,7 @@ app.use(express.json());
 
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/knowledge", knowledgeEntryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
