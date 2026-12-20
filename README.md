@@ -2,57 +2,35 @@
 
 ### Everything worth remembering, in one place.
 
-ContextOS is a personal knowledge and memory management platform designed to help individuals capture, organise and revisit useful information from different aspects of their lives.
+ContextOS is a personal knowledge and memory management platform that helps individuals capture, organise, and revisit useful information from different aspects of their lives.
 
-From personal ideas and travel experiences to articles, learning resources and everyday discoveries, ContextOS provides a centralised space to keep information organised and accessible.
+From personal ideas and travel experiences to articles, learning resources, and everyday discoveries, ContextOS provides a centralised space to keep information organised and accessible.
 
----
+## Screenshots and Demo
 
-## Overview
+### Dashboard
+![Dashboard](./Project%20Screenshots/dashboard.png)
 
-Information worth remembering often gets scattered across browser bookmarks, notes, messages and different applications.
+### My Space
+![My Space](./Project%20Screenshots/my_space.png)
 
-ContextOS addresses this problem by providing a single platform where users can save information, organise it using categories and tags, and access it whenever needed.
+### Entry Details
+![Entry Details](./Project%20Screenshots/entry_details.png)
 
-The application focuses on making personal knowledge management simple, structured and accessible.
+### Capture Something
+![Capture Something](./Project%20Screenshots/capture_something.png)
 
 ## Features
 
-### Authentication and User Management
-- User registration and login.
-- Password hashing using bcrypt.
-- JWT-based authentication.
-- Protected application routes.
-- User-specific knowledge management.
-
-### Knowledge Management
-- Create, view, edit and delete knowledge entries.
-- Organise entries using custom categories.
-- Add tags to entries for better organisation.
-- Select an entry type such as personal note, idea, article, video, website or book.
-- Save an external reference URL.
-- Pin important entries for quick identification.
-
-### Search and Organisation
-- Search saved entries.
-- Filter entries by category and entry type.
-- Browse entries through pagination.
-- View individual entries with their complete details.
-
-### Dashboard
-- View total saved entries.
-- Track pinned entries.
-- View category statistics.
-- Access recently saved entries.
-- Get an overview of the personal collection.
-
-### User Interface
-- Responsive interface for desktop and smaller screens.
-- Dark visual theme with gold accents.
-- Dedicated dashboard and personal collection.
-- Consistent navigation and entry management experience.
-
----
+- **User Authentication:** Register and log in securely using JWT-based authentication.
+- **Personal Dashboard:** View personal statistics and recently created entries.
+- **Knowledge Management:** Create, view, edit, and delete knowledge entries.
+- **Categories and Tags:** Organise information using custom categories and tags.
+- **Search and Filtering:** Find saved information through search and filtering.
+- **Pin Important Entries:** Keep frequently referenced entries accessible.
+- **Reference Links:** Save source URLs alongside entries.
+- **Entry Types:** Classify information as notes, articles, videos, websites, books, ideas, or other types.
+- **Personal Data Isolation:** Users can access and manage their own entries.
 
 ## Technology Stack
 
@@ -61,138 +39,116 @@ The application focuses on making personal knowledge management simple, structur
 | Frontend | React 19, Vite |
 | Styling | Tailwind CSS 4 |
 | Routing | React Router |
-| Icons | Lucide React |
 | HTTP Client | Axios |
+| Icons | Lucide React |
 | Backend | Node.js, Express 5 |
-| Database | MongoDB |
-| ODM | Mongoose |
-| Authentication | JSON Web Token |
-| Password Security | bcryptjs |
+| Database | MongoDB, Mongoose |
+| Authentication | JSON Web Tokens (JWT), bcryptjs |
 | Validation | Zod |
-| Security Middleware | Helmet, CORS |
-
----
+| Security | Helmet, CORS |
 
 ## Application Architecture
 
-ContextOS follows a client-server architecture.
+ContextOS follows a client-server architecture with a layered backend structure.
 
-1. The React frontend handles the user interface, navigation, forms and application state.
-2. Axios communicates with the Express REST API.
-3. Express routes receive requests and apply authentication and validation middleware.
-4. Controllers coordinate request handling.
-5. Service modules contain application-level operations.
-6. Mongoose interacts with MongoDB to persist and retrieve user-specific data.
-
-### Request Flow
+### High-Level Architecture
 
 ```text
-User
-  |
-  v
-React Frontend
-  |
-  v
-Axios API Client
-  |
-  v
-Express REST API
-  |
-  +----------------------+
-  |                      |
-  v                      v
-Authentication       Validation
-Middleware           Middleware
-  |                      |
-  +----------+-----------+
-             |
-             v
-         Controllers
-             |
-             v
-          Services
-             |
-             v
-          Mongoose
-             |
-             v
-          MongoDB
+              USER
+                |
+                v
+       React Frontend (Vite)
+                |
+                v
+          Axios API Client
+                |
+                v
+        Express REST API
+                |
+         +------+------+
+         |             |
+         v             v
+     Middleware     Routes
+         |             |
+         +------+------+
+                |
+                v
+           Controllers
+                |
+                v
+             Services
+                |
+                v
+         Mongoose Models
+                |
+                v
+             MongoDB
 ```
 
-### Authentication Flow
+### Backend Request Flow
 
-- Users register or log in through the frontend.
-- The backend validates the submitted credentials.
-- Passwords are securely hashed before storage.
-- After successful authentication, the backend issues a JWT.
-- The frontend stores the token in local storage.
-- Axios attaches the token to subsequent API requests through the Authorization header.
-- Protected backend routes verify the token before allowing access to user-specific resources.
+1. The frontend sends an HTTP request through Axios.
+2. Express routes direct the request to the appropriate endpoint.
+3. Middleware handles authentication and request processing.
+4. Controllers handle the request and coordinate the application logic.
+5. Services execute the relevant business logic.
+6. Mongoose models interact with MongoDB.
+7. The backend returns an HTTP response to the frontend.
 
----
-
-## Project Structure
+### Project Structure
 
 ```text
 ContextOS/
-|
-|-- client/
-|   |-- public/
-|   |-- src/
-|       |-- assets/
-|       |-- components/
-|       |   |-- dashboard/
-|       |   |-- knowledge/
-|       |-- context/
-|       |-- layouts/
-|       |-- pages/
-|       |-- routes/
-|       |-- services/
-|       |-- App.jsx
-|       |-- main.jsx
-|   |-- package.json
-|   |-- vite.config.js
-|
-|-- server/
-|   |-- src/
-|       |-- config/
-|       |-- controller/
-|       |-- middleware/
-|       |-- models/
-|       |-- routes/
-|       |-- services/
-|       |-- validators/
-|       |-- app.js
-|       |-- index.js
-|   |-- package.json
-|
-|-- .gitignore
-|-- README.md
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── dashboard/
+│   │   │   └── knowledge/
+│   │   ├── context/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   └── package.json
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controller/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── validators/
+│   │   ├── app.js
+│   │   └── index.js
+│   └── package.json
+│
+├── README.md
+└── .gitignore
 ```
 
----
-
-## Getting Started
-
-Follow these instructions to run ContextOS locally.
+## Installation and Setup
 
 ### Prerequisites
 
-Make sure the following are installed:
-
-- Node.js
-- npm
-- MongoDB (local installation or MongoDB Atlas account)
+- Node.js and npm
+- MongoDB local installation or MongoDB Atlas account
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ShreeThalkari/ContextOS.git
 cd ContextOS
 ```
 
-### 2. Configure the backend
+### 2. Backend Setup
 
 Navigate to the server directory:
 
@@ -201,7 +157,7 @@ cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` directory:
+Create a `.env` file inside the `server/` directory:
 
 ```env
 PORT=5000
@@ -210,21 +166,19 @@ CLIENT_URL=http://localhost:5173
 JWT_SECRET=your_secure_jwt_secret
 ```
 
-Replace the MongoDB connection string and JWT secret with your own values.
-
-### 3. Start the backend
+Start the backend development server:
 
 ```bash
 npm run dev
 ```
 
-The backend will run on:
+The backend will typically run at:
 
 ```text
 http://localhost:5000
 ```
 
-### 4. Configure the frontend
+### 3. Frontend Setup
 
 Open another terminal and navigate to the client directory:
 
@@ -233,129 +187,115 @@ cd client
 npm install
 ```
 
-The frontend uses the following default API URL:
-
-```text
-http://localhost:5000/api
-```
-
-If you need a different API address, create a `.env` file inside `client`:
+Create a `.env` file inside the `client/` directory:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-### 5. Start the frontend
+Start the frontend development server:
 
 ```bash
 npm run dev
 ```
 
-Open the local Vite URL displayed in your terminal, normally:
+The frontend will typically be available at:
 
 ```text
 http://localhost:5173
 ```
 
-Register an account to begin using ContextOS.
+## Available Scripts
 
----
+### Frontend
 
-## API Endpoints
-
-All API endpoints are prefixed with `/api`.
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Authenticate a user |
-| GET | `/auth/me` | Retrieve the authenticated user |
-
-### Knowledge Management
-
-All knowledge endpoints require authentication.
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/knowledge` | Create an entry |
-| GET | `/knowledge` | Retrieve entries |
-| GET | `/knowledge/:id` | Retrieve a specific entry |
-| PATCH | `/knowledge/:id` | Update an entry |
-| DELETE | `/knowledge/:id` | Delete an entry |
-
-The collection endpoint supports validated query parameters for searching, filtering and pagination.
-
-### Dashboard
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/dashboard` | Retrieve dashboard statistics |
-
-### Health Check
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Check API availability |
-
----
-
-## Data Model
-
-Each knowledge entry contains the following information:
-
-| Field | Description |
+| Command | Description |
 |---|---|
-| `title` | Title of the entry |
-| `content` | Main information or notes |
-| `category` | Category used for organisation |
-| `tags` | Array of associated tags |
-| `sourceType` | Type of saved entry |
-| `sourceUrl` | Optional external reference |
-| `isPinned` | Indicates whether the entry is pinned |
-| `user` | Reference to the owning user |
-| `createdAt` | Creation timestamp |
-| `updatedAt` | Last update timestamp |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Generate a production build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build |
 
-Each entry is associated with its owner, allowing the backend to restrict access to user-specific information.
+### Backend
 
----
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the backend in development mode |
+| `npm start` | Start the backend application |
 
-## Security and Validation
+## API Overview
 
-ContextOS implements several backend security measures:
+All API endpoints use the `/api` prefix.
 
-- Password hashing with bcryptjs.
-- JWT authentication for protected routes.
-- Zod schemas for request validation.
-- User-specific access checks for knowledge entries.
-- Helmet security middleware.
-- CORS configuration.
-- Environment variables for sensitive configuration.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Authenticate a user |
+| GET | `/api/auth/me` | Get authenticated user details |
+| POST | `/api/knowledge` | Create an entry |
+| GET | `/api/knowledge` | Retrieve entries |
+| GET | `/api/knowledge/:id` | Retrieve a specific entry |
+| PATCH | `/api/knowledge/:id` | Update an entry |
+| DELETE | `/api/knowledge/:id` | Delete an entry |
+| GET | `/api/dashboard` | Retrieve dashboard data |
+| GET | `/api/health` | Check API availability |
 
-**Important:** Never commit `.env` files, database credentials or JWT secrets to version control.
+## AI-Assisted Development Experience — CodeZero
 
----
+CodeZero (Code0), developed by Frigga Cloud Labs, was used as an AI-assisted development workspace during the development of ContextOS.
+
+The development workflow involved using repository context and AI-assisted planning to understand the application structure, explore implementation approaches, and accelerate selected backend development tasks.
+
+### Key Activities
+
+1. **Application Architecture and Technical Planning**
+   - Explored the proposed MERN application structure.
+   - Worked through the separation of frontend and backend responsibilities.
+   - Planned a layered backend architecture using routes, middleware, controllers, services, and models.
+   - Considered authentication, validation, and user-specific data access in the design.
+
+2. **Backend Project Scaffolding**
+   - Used AI-assisted development to establish the initial Express backend structure.
+   - Generated and reviewed the application entry points and package configuration.
+   - Set up ES module configuration and development scripts.
+   - Organised the backend into maintainable directories.
+
+3. **MongoDB and Environment Configuration**
+   - Worked on the MongoDB connection configuration using Mongoose.
+   - Set up environment-based configuration for database connectivity and application settings.
+   - Reviewed the separation of configuration values from application code.
+
+4. **Middleware and API Foundation**
+   - Generated and reviewed initial Express middleware configuration.
+   - Set up JSON request parsing, Helmet, and CORS configuration.
+   - Worked on centralised 404 and error-handling middleware.
+   - Created the initial health-check API endpoint.
+
+### Development Approach
+
+AI-generated suggestions and code were reviewed and integrated into the project as part of the development process. The implementation was refined through development, debugging, and manual verification rather than relying on generated output without review.
+
+The AI-assisted workflow helped accelerate initial implementation while providing an opportunity to understand application architecture, backend responsibilities, and code organisation.
+
+## Security Considerations
+
+- Passwords are hashed before being stored.
+- Protected endpoints use JWT authentication.
+- Zod is used for request validation.
+- Helmet adds HTTP security headers.
+- CORS is configured for frontend-backend communication.
+- User-specific access checks protect individual resources.
+- Environment variables are used for sensitive configuration.
+
+## Current Project Scope
+
+ContextOS currently focuses on personal information capture, organisation, and retrieval through structured knowledge entries.
+
+The current version provides authentication, entry management, categories, tags, search, filtering, pinning, and dashboard statistics.
 
 ## Future Scope
 
-Potential areas for future development include:
-
-- More advanced knowledge retrieval.
-- Additional ways to organise personal information.
-- Enhanced cross-category discovery.
-- Further improvements to the user experience.
-
-These are future possibilities and are not part of the current MVP.
-
----
-
-## Current Project Status
-
-ContextOS is an actively developed personal knowledge management application. Its current MVP focuses on authentication, structured knowledge entry management, organisation, search and filtering, and dashboard-based access to saved information.
-
----
+Potential future improvements may include richer information capture and more advanced ways to retrieve and connect saved information.
 
 ## Author
 
@@ -367,4 +307,4 @@ Project Repository: [ContextOS](https://github.com/ShreeThalkari/ContextOS)
 
 ---
 
-*ContextOS — Everything worth remembering, in one place.*
+**ContextOS — Everything worth remembering, in one place.**
