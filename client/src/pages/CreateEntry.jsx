@@ -1,6 +1,16 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus } from "lucide-react";
+import {
+    ArrowLeft,
+    Plus,
+    Lightbulb,
+    Tag,
+    Link as LinkIcon,
+    FileText,
+    FolderOpen,
+} from "lucide-react";
+
 import knowledgeService from "../services/knowledgeService";
 
 const initialFormData = {
@@ -12,13 +22,19 @@ const initialFormData = {
     tags: "",
 };
 
+const inputClass =
+    "w-full rounded-xl border border-zinc-200 bg-zinc-100 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-500 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20";
+
+const labelClass =
+    "mb-2 block text-sm font-medium text-zinc-800";
+
 function CreateEntry() {
     const [formData, setFormData] = useState(initialFormData);
     const [errors, setErrors] = useState({});
-    const navigate = useNavigate();
-
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
+
+    const navigate = useNavigate();
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -27,20 +43,28 @@ function CreateEntry() {
             ...prev,
             [name]: value,
         }));
+
+        setErrors((prev) => ({
+            ...prev,
+            [name]: "",
+        }));
+
+        setSubmitError("");
     };
+
     const validateForm = () => {
         const newErrors = {};
 
         if (!formData.title.trim()) {
-            newErrors.title = "Title is required.";
+            newErrors.title = "Please give this entry a title.";
         }
 
         if (!formData.content.trim()) {
-            newErrors.content = "Content is required.";
+            newErrors.content = "Please add some information to remember.";
         }
 
         if (!formData.sourceType) {
-            newErrors.sourceType = "Please select a source type.";
+            newErrors.sourceType = "Please select an entry type.";
         }
 
         if (formData.sourceUrl.trim()) {
@@ -91,7 +115,7 @@ function CreateEntry() {
         } catch (error) {
             setSubmitError(
                 error.response?.data?.message ||
-                "Unable to create your knowledge entry. Please try again."
+                "Unable to save your entry. Please try again."
             );
         } finally {
             setIsSubmitting(false);
@@ -100,195 +124,266 @@ function CreateEntry() {
 
     return (
         <div className="mx-auto max-w-3xl">
+
+            {/* Back navigation */}
+            <Link
+                to="/knowledge"
+                className="mb-6 inline-flex items-center gap-2 text-sm text-zinc-500 transition hover:text-indigo-500"
+            >
+                <ArrowLeft size={16} />
+                Back to My Space
+            </Link>
+
             {/* Page heading */}
             <div className="mb-8">
-                <Link
-                    to="/knowledge"
-                    className="mb-5 inline-flex items-center gap-2 text-sm text-zinc-500 transition hover:text-zinc-900"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Knowledge Library
-                </Link>
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-500">
+                    <Lightbulb size={24} />
+                </div>
 
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-                    Create Knowledge Entry
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                    Capture something
                 </h1>
 
-                <p className="mt-2 text-sm text-zinc-500">
-                    Save useful information, ideas, and resources in your personal
-                    knowledge library.
+                <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
+                    An idea, an experience, something you learned or anything
+                    worth remembering. Give it a place in your personal space.
                 </p>
             </div>
 
-            {/* Entry form */}
+            {/* Form */}
             <form
                 onSubmit={handleSubmit}
-                className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8"
+                className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
             >
-                {/* Title */}
-                <div>
-                    <label
-                        htmlFor="title"
-                        className="mb-2 block text-sm font-medium text-zinc-700"
-                    >
-                        Title
-                    </label>
 
-                    <input
-                        id="title"
-                        name="title"
-                        type="text"
-                        value={formData.title}
-                        onChange={handleChange}
-                        placeholder="e.g. Understanding Node.js Event Loop"
-                        className="w-full rounded-lg border border-zinc-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-                    {errors.title && (
-                        <p className="mt-1 text-xs text-red-600">{errors.title}</p>
-                    )}
-                </div>
+                <div className="space-y-7 p-5 sm:p-8">
 
-                {/* Content */}
-                <div>
-                    <label
-                        htmlFor="content"
-                        className="mb-2 block text-sm font-medium text-zinc-700"
-                    >
-                        Content
-                    </label>
+                    {/* Basic information */}
+                    <section>
+                        <div className="mb-5 flex items-center gap-2">
+                            <FileText size={18} className="text-indigo-500" />
+                            <h2 className="text-sm font-semibold text-zinc-900">
+                                What would you like to remember?
+                            </h2>
+                        </div>
 
-                    <textarea
-                        id="content"
-                        name="content"
-                        rows={7}
-                        value={formData.content}
-                        onChange={handleChange}
-                        placeholder="Write your notes or important information here..."
-                        className="w-full resize-y rounded-lg border border-zinc-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-                    {errors.content && (
-                        <p className="mt-1 text-xs text-red-600">{errors.content}</p>
-                    )}
-                </div>
+                        {/* Title */}
+                        <div className="mb-5">
+                            <label htmlFor="title" className={labelClass}>
+                                Title <span className="text-red-400">*</span>
+                            </label>
 
-                {/* Category and Source Type */}
-                <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label
-                            htmlFor="category"
-                            className="mb-2 block text-sm font-medium text-zinc-700"
+                            <input
+                                id="title"
+                                name="title"
+                                type="text"
+                                value={formData.title}
+                                onChange={handleChange}
+                                placeholder="e.g. A wonderful dinner at a new restaurant"
+                                className={inputClass}
+                                aria-invalid={Boolean(errors.title)}
+                            />
+
+                            {errors.title && (
+                                <p className="mt-2 text-xs text-red-400">
+                                    {errors.title}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Content */}
+                        <div>
+                            <label htmlFor="content" className={labelClass}>
+                                Your notes <span className="text-red-400">*</span>
+                            </label>
+
+                            <textarea
+                                id="content"
+                                name="content"
+                                rows={8}
+                                value={formData.content}
+                                onChange={handleChange}
+                                placeholder="Write down your experience, thoughts, observations, ideas or anything you don't want to forget..."
+                                className={`${inputClass} resize-y leading-7`}
+                                aria-invalid={Boolean(errors.content)}
+                            />
+
+                            <p className="mt-2 text-xs text-zinc-500">
+                                Add as much detail as you need. This is your personal space.
+                            </p>
+
+                            {errors.content && (
+                                <p className="mt-2 text-xs text-red-400">
+                                    {errors.content}
+                                </p>
+                            )}
+                        </div>
+                    </section>
+
+                    <div className="border-t border-zinc-200" />
+
+                    {/* Organisation */}
+                    <section>
+                        <div className="mb-5 flex items-center gap-2">
+                            <FolderOpen size={18} className="text-indigo-500" />
+                            <h2 className="text-sm font-semibold text-zinc-900">
+                                Organise your entry
+                            </h2>
+                        </div>
+
+                        <div className="grid gap-5 sm:grid-cols-2">
+
+                            {/* Category */}
+                            <div>
+                                <label htmlFor="category" className={labelClass}>
+                                    Category
+                                </label>
+
+                                <input
+                                    id="category"
+                                    name="category"
+                                    type="text"
+                                    value={formData.category}
+                                    onChange={handleChange}
+                                    placeholder="e.g. Food, Travel, Ideas"
+                                    className={inputClass}
+                                />
+
+                                <p className="mt-2 text-xs text-zinc-500">
+                                    Group similar entries together.
+                                </p>
+                            </div>
+
+                            {/* Entry type */}
+                            <div>
+                                <label htmlFor="sourceType" className={labelClass}>
+                                    Entry type <span className="text-red-400">*</span>
+                                </label>
+
+                                <select
+                                    id="sourceType"
+                                    name="sourceType"
+                                    value={formData.sourceType}
+                                    onChange={handleChange}
+                                    className={inputClass}
+                                    aria-invalid={Boolean(errors.sourceType)}
+                                >
+                                    <option value="">Choose an entry type</option>
+                                    <option value="note">Personal Note</option>
+                                    <option value="idea">Idea</option>
+                                    <option value="article">Article</option>
+                                    <option value="video">Video</option>
+                                    <option value="book">Book</option>
+                                    <option value="website">Website</option>
+                                    <option value="other">Other</option>
+                                </select>
+
+                                {errors.sourceType && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        {errors.sourceType}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+
+                    <div className="border-t border-zinc-200" />
+
+                    {/* Additional information */}
+                    <section>
+                        <div className="mb-5 flex items-center gap-2">
+                            <Tag size={18} className="text-indigo-500" />
+                            <h2 className="text-sm font-semibold text-zinc-900">
+                                Additional details
+                            </h2>
+                        </div>
+
+                        {/* Source URL */}
+                        <div className="mb-5">
+                            <label htmlFor="sourceUrl" className={labelClass}>
+                                <span className="inline-flex items-center gap-2">
+                                    <LinkIcon size={15} />
+                                    Reference link
+                                </span>
+                                <span className="ml-2 text-xs font-normal text-zinc-500">
+                                    Optional
+                                </span>
+                            </label>
+
+                            <input
+                                id="sourceUrl"
+                                name="sourceUrl"
+                                type="url"
+                                value={formData.sourceUrl}
+                                onChange={handleChange}
+                                placeholder="https://example.com"
+                                className={inputClass}
+                                aria-invalid={Boolean(errors.sourceUrl)}
+                            />
+
+                            {errors.sourceUrl && (
+                                <p className="mt-2 text-xs text-red-400">
+                                    {errors.sourceUrl}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Tags */}
+                        <div>
+                            <label htmlFor="tags" className={labelClass}>
+                                Tags
+                                <span className="ml-2 text-xs font-normal text-zinc-500">
+                                    Optional
+                                </span>
+                            </label>
+
+                            <input
+                                id="tags"
+                                name="tags"
+                                type="text"
+                                value={formData.tags}
+                                onChange={handleChange}
+                                placeholder="e.g. Pune, Weekend, Food, Friends"
+                                className={inputClass}
+                            />
+
+                            <p className="mt-2 text-xs text-zinc-500">
+                                Separate multiple tags with commas.
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* Submission error */}
+                    {submitError && (
+                        <div
+                            role="alert"
+                            className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400"
                         >
-                            Category
-                        </label>
-
-                        <input
-                            id="category"
-                            name="category"
-                            type="text"
-                            value={formData.category}
-                            onChange={handleChange}
-                            placeholder="e.g. Backend Development"
-                            className="w-full rounded-lg border border-zinc-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                        />
-                    </div>
-
-                    <div>
-                        <label
-                            htmlFor="sourceType"
-                            className="mb-2 block text-sm font-medium text-zinc-700"
-                        >
-                            Source Type
-                        </label>
-
-                        <select
-                            id="sourceType"
-                            name="sourceType"
-                            value={formData.sourceType}
-                            onChange={handleChange}
-                            className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                        >
-                            <option value="">Select source type</option>
-                            <option value="article">Article</option>
-                            <option value="video">Video</option>
-                            <option value="book">Book</option>
-                            <option value="podcast">Podcast</option>
-                            <option value="website">Website</option>
-                            <option value="note">Note</option>
-                            <option value="idea">Idea</option>
-                            <option value="other">Other</option>
-                        </select>
-                        {errors.sourceType && (
-                            <p className="mt-1 text-xs text-red-600">{errors.sourceType}</p>
-                        )}
-                    </div>
-                </div>
-
-                {/* Source URL */}
-                <div>
-                    <label
-                        htmlFor="sourceUrl"
-                        className="mb-2 block text-sm font-medium text-zinc-700"
-                    >
-                        Source URL
-                        <span className="ml-1 font-normal text-zinc-400">
-                            (Optional)
-                        </span>
-                    </label>
-
-                    <input
-                        id="sourceUrl"
-                        name="sourceUrl"
-                        type="url"
-                        value={formData.sourceUrl}
-                        onChange={handleChange}
-                        placeholder="https://example.com/resource"
-                        className="w-full rounded-lg border border-zinc-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-                    {errors.sourceUrl && (
-                        <p className="mt-1 text-xs text-red-600">{errors.sourceUrl}</p>
+                            {submitError}
+                        </div>
                     )}
+
                 </div>
 
-                {/* Tags */}
-                <div>
-                    <label
-                        htmlFor="tags"
-                        className="mb-2 block text-sm font-medium text-zinc-700"
+                {/* Form actions */}
+                <div className="flex flex-col-reverse justify-end gap-3 border-t border-zinc-200 bg-zinc-100 px-5 py-4 sm:flex-row sm:px-8">
+
+                    <Link
+                        to="/knowledge"
+                        className="rounded-xl border border-zinc-300 px-5 py-3 text-center text-sm font-medium text-zinc-600 transition hover:bg-zinc-200 hover:text-zinc-900"
                     >
-                        Tags
-                        <span className="ml-1 font-normal text-zinc-400">
-                            (Separate multiple tags with commas)
-                        </span>
-                    </label>
+                        Cancel
+                    </Link>
 
-                    <input
-                        id="tags"
-                        name="tags"
-                        type="text"
-                        value={formData.tags}
-                        onChange={handleChange}
-                        placeholder="nodejs, backend, javascript"
-                        className="w-full rounded-lg border border-zinc-200 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-                </div>
-
-                {/* Submission error */}
-                {submitError && (
-                    <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-                        {submitError}
-                    </p>
-                )}
-
-                {/* Submit button */}
-                <div className="flex justify-end border-t border-zinc-100 pt-5">
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        <Plus size={16} />
-                        {isSubmitting ? "Creating Entry..." : "Create Entry"}
+                        <Plus size={17} />
+                        {isSubmitting ? "Saving..." : "Save to My Space"}
                     </button>
+
                 </div>
             </form>
         </div>

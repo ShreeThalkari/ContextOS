@@ -20,6 +20,7 @@ import Knowledge from "../pages/Knowledge";
 import CreateEntry from "../pages/CreateEntry";
 import EditEntry from "../pages/EditEntry";
 import NotFound from "../pages/NotFound";
+import KnowledgeDetail from "../pages/KnowledgeDetail";
 
 function AppRoutes() {
     return (
@@ -45,6 +46,7 @@ function AppRoutes() {
                         <Route path="/knowledge" element={<Knowledge />} />
                         <Route path="/knowledge/new" element={<CreateEntry />} />
                         <Route path="/knowledge/:id/edit" element={<EditEntry />} />
+                        <Route path="/knowledge/:id" element={<KnowledgeDetail />} />
                     </Route>
                 </Route>
 

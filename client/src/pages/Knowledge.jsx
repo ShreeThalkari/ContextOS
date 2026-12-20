@@ -1,15 +1,56 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Plus, Search, BookOpen } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+    Plus,
+    Search,
+    BookOpen,
+    SlidersHorizontal,
+    X,
+    Bookmark,
+    Layers3,
+    ChevronLeft,
+    ChevronRight,
+    RefreshCw,
+    Inbox,
+    FileSearch,
+    AlertCircle,
+    CheckCircle2,
+} from "lucide-react";
 
 import knowledgeService from "../services/knowledgeService";
 import KnowledgeCard from "../components/knowledge/KnowledgeCard";
 
+const KnowledgeSkeleton = () => (
+    <div className="animate-pulse rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="mb-5 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+                <div className="h-9 w-9 rounded-lg bg-zinc-100" />
+                <div className="h-3 w-16 rounded bg-zinc-100" />
+            </div>
+            <div className="h-6 w-14 rounded-full bg-zinc-100" />
+        </div>
+        <div className="mb-3 h-5 w-4/5 rounded bg-zinc-100" />
+        <div className="mb-5 h-3 w-2/5 rounded bg-zinc-100" />
+        <div className="space-y-2">
+            <div className="h-3 w-full rounded bg-zinc-100" />
+            <div className="h-3 w-3/4 rounded bg-zinc-100" />
+        </div>
+        <div className="mt-6 flex justify-between border-t border-zinc-100 pt-4">
+            <div className="h-3 w-20 rounded bg-zinc-100" />
+            <div className="h-3 w-24 rounded bg-zinc-100" />
+        </div>
+    </div>
+);
+
 const Knowledge = () => {
+    const location = useLocation();
+    const navigate = useNavigate();
+
     const [entries, setEntries] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("");
@@ -18,7 +59,26 @@ const Knowledge = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [pagination, setPagination] = useState(null);
 
-    // Fetch knowledge entries
+    const [notice, setNotice] = useState(location.state?.message || "");
+
+    const hasActiveFilters =
+        search.trim() !== "" ||
+        category.trim() !== "" ||
+        sourceType !== "";
+
+    useEffect(() => {
+        if (!location.state?.message) return;
+
+        const timer = setTimeout(() => setNotice(""), 4000);
+
+        navigate(location.pathname, {
+            replace: true,
+            state: null,
+        });
+
+        return () => clearTimeout(timer);
+    }, [location.pathname, location.state, navigate]);
+
     useEffect(() => {
         let ignore = false;
 
@@ -37,43 +97,47 @@ const Knowledge = () => {
 
                 if (ignore) return;
 
-                // Sort pinned entries before unpinned entries
                 const sortedEntries = [...(response.entries || [])].sort(
                     (a, b) => Number(b.isPinned) - Number(a.isPinned)
                 );
 
                 setEntries(sortedEntries);
                 setPagination(response.pagination);
-
             } catch (err) {
                 if (ignore) return;
 
                 setError(
                     err.response?.data?.message ||
-                    "Unable to load your knowledge entries."
+                    "Unable to load your saved entries."
                 );
             } finally {
-                if (!ignore) {
-                    setLoading(false);
-                }
+                if (!ignore) setLoading(false);
             }
         };
 
-        // Debounce API requests
         const timer = setTimeout(fetchEntries, 400);
 
         return () => {
             ignore = true;
             clearTimeout(timer);
         };
-    }, [search, category, sourceType, currentPage]);
+    }, [search, category, sourceType, currentPage, refreshKey]);
 
-    // Reset pagination when filters change
     useEffect(() => {
         setCurrentPage(1);
     }, [search, category, sourceType]);
 
-    // Handle successful deletion
+    const handleClearFilters = () => {
+        setSearch("");
+        setCategory("");
+        setSourceType("");
+        setCurrentPage(1);
+    };
+
+    const handleRetry = () => {
+        setRefreshKey((prev) => prev + 1);
+    };
+
     const handleEntryDeleted = (deletedId) => {
         setEntries((prev) =>
             prev.filter((entry) => entry._id !== deletedId)
@@ -94,14 +158,13 @@ const Knowledge = () => {
             };
         });
 
-        // If the last entry on a page is deleted,
-        // move to the previous page.
         if (entries.length === 1 && currentPage > 1) {
             setCurrentPage((prev) => prev - 1);
         }
+
+        setNotice("Entry deleted successfully.");
     };
 
-    // Handle successful pin/unpin update
     const handleEntryUpdated = (updatedId, updatedIsPinned) => {
         setEntries((prev) => {
             const updatedEntries = prev.map((entry) =>
@@ -110,143 +173,305 @@ const Knowledge = () => {
                     : entry
             );
 
-            // Keep pinned entries at the top
             return updatedEntries.sort(
                 (a, b) => Number(b.isPinned) - Number(a.isPinned)
             );
         });
     };
 
-    return (
-        <div className="mx-auto max-w-7xl space-y-8">
+    const totalEntries = pagination?.totalEntries ?? entries.length;
+    const totalPages = pagination?.totalPages ?? 1;
+    const pinnedCount = entries.filter((entry) => entry.isPinned).length;
 
-            {/* Page Header */}
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    return (
+        <div className="mx-auto max-w-7xl space-y-7">
+
+            {/* Page introduction */}
+            <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
-                        Knowledge Library
+                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                        <BookOpen size={14} />
+                        Your personal space
+                    </div>
+
+                    <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+                        My Space
                     </h1>
 
-                    <p className="mt-1 text-sm text-zinc-500">
-                        Organize and access everything you've saved.
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
+                        A place for everything you want to keep close —
+                        ideas, experiences, discoveries, notes and useful
+                        things you come across.
                     </p>
                 </div>
 
                 <Link
                     to="/knowledge/new"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
                     <Plus size={18} />
-                    Add Knowledge
+                    Capture something
                 </Link>
-            </div>
+            </section>
 
-            {/* Search and Filters */}
-            <div className="flex flex-col gap-3 lg:flex-row">
+            {/* Collection overview */}
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+                    <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-600">
+                        <BookOpen size={19} />
+                    </div>
+                    <div>
+                        <p className="text-xs font-medium text-zinc-500">
+                            Everything saved
+                        </p>
+                        <p className="mt-0.5 text-xl font-bold text-zinc-900">
+                            {pagination ? totalEntries : "—"}
+                        </p>
+                    </div>
+                </div>
 
-                {/* Search */}
-                <div className="relative max-w-xl flex-1">
-                    <Search
-                        size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-                    />
+                <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+                    <div className="rounded-lg bg-amber-50 p-2.5 text-amber-600">
+                        <Bookmark size={19} />
+                    </div>
+                    <div>
+                        <p className="text-xs font-medium text-zinc-500">
+                            Pinned entries
+                        </p>
+                        <p className="mt-0.5 text-xl font-bold text-zinc-900">
+                            {loading ? "—" : pinnedCount}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+                    <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-600">
+                        <Layers3 size={19} />
+                    </div>
+                    <div>
+                        <p className="text-xs font-medium text-zinc-500">
+                            Browsing page
+                        </p>
+                        <p className="mt-0.5 text-xl font-bold text-zinc-900">
+                            {pagination
+                                ? `${currentPage} / ${Math.max(totalPages, 1)}`
+                                : "—"}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            {/* Success notification */}
+            {notice && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"
+                >
+                    <div className="flex items-center gap-2 text-sm font-medium text-emerald-800">
+                        <CheckCircle2 size={18} />
+                        {notice}
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => setNotice("")}
+                        aria-label="Dismiss notification"
+                        className="rounded-md p-1 text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    >
+                        <X size={16} />
+                    </button>
+                </div>
+            )}
+
+            {/* Search and filters */}
+            <section className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
+                <div className="mb-4 flex items-center gap-2">
+                    <SlidersHorizontal size={17} className="text-zinc-500" />
+                    <h2 className="text-sm font-semibold text-zinc-800">
+                        Find something
+                    </h2>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                    <div className="relative">
+                        <Search
+                            size={18}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                        />
+
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search your saved entries..."
+                            aria-label="Search saved entries"
+                            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-3 pl-10 pr-10 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-400 hover:border-zinc-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                        />
+
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => setSearch("")}
+                                aria-label="Clear search"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                            >
+                                <X size={15} />
+                            </button>
+                        )}
+                    </div>
 
                     <input
                         type="text"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search by title or content..."
-                        className="w-full rounded-lg border border-zinc-200 bg-white py-3 pl-10 pr-4 text-sm text-zinc-700 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                        value={category}
+                        onChange={(event) => setCategory(event.target.value)}
+                        placeholder="Filter by category..."
+                        aria-label="Filter by category"
+                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-800 outline-none transition placeholder:text-zinc-400 hover:border-zinc-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                     />
+
+                    <select
+                        value={sourceType}
+                        onChange={(event) => setSourceType(event.target.value)}
+                        aria-label="Filter by entry type"
+                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                    >
+                        <option value="">All entry types</option>
+                        <option value="article">Article</option>
+                        <option value="video">Video</option>
+                        <option value="book">Book</option>
+                        <option value="website">Website</option>
+                        <option value="note">Personal note</option>
+                        <option value="idea">Idea</option>
+                        <option value="other">Other</option>
+                    </select>
                 </div>
 
-                {/* Category Filter */}
-                <input
-                    type="text"
-                    value={category}
-                    onChange={(event) => setCategory(event.target.value)}
-                    placeholder="Filter by category..."
-                    className="rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                />
-
-                {/* Source Type Filter */}
-                <select
-                    value={sourceType}
-                    onChange={(event) => setSourceType(event.target.value)}
-                    className="rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-700 outline-none focus:border-indigo-400"
-                >
-                    <option value="">All Source Types</option>
-                    <option value="article">Article</option>
-                    <option value="video">Video</option>
-                    <option value="book">Book</option>
-                    <option value="website">Website</option>
-                    <option value="note">Note</option>
-                    <option value="idea">Idea</option>
-                    <option value="other">Other</option>
-                </select>
-            </div>
-
-            {/* Knowledge Entries */}
-            <section>
-
-                {/* Section Heading */}
-                <div className="mb-4 flex items-center gap-2">
-                    <BookOpen size={18} className="text-zinc-500" />
-
-                    <h2 className="text-base font-semibold text-zinc-800">
-                        All Entries
-                    </h2>
-
-                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
-                        {pagination?.totalEntries ?? entries.length}
-                    </span>
-                </div>
-
-                {/* Loading State */}
-                {loading ? (
-                    <div className="py-16 text-center text-sm text-zinc-500">
-                        Loading your knowledge library...
-                    </div>
-
-                ) : error ? (
-
-                    /* Error State */
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-                        <p className="text-sm text-red-600">
-                            {error}
+                {hasActiveFilters && (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3">
+                        <p className="text-xs text-zinc-500">
+                            Showing results based on your search and filters.
                         </p>
+
+                        <button
+                            type="button"
+                            onClick={handleClearFilters}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 transition hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                        >
+                            <X size={14} />
+                            Clear all filters
+                        </button>
+                    </div>
+                )}
+            </section>
+
+            {/* Saved entries */}
+            <section>
+                <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                    <div className="flex items-center gap-2">
+                        <BookOpen size={18} className="text-zinc-500" />
+
+                        <h2 className="text-base font-semibold text-zinc-900">
+                            Your collection
+                        </h2>
+
+                        <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600">
+                            {loading ? "..." : totalEntries}
+                        </span>
                     </div>
 
-                ) : entries.length === 0 ? (
+                    {!loading && !error && totalEntries > 0 && (
+                        <p className="text-xs text-zinc-500">
+                            Showing {entries.length} entries on this page
+                        </p>
+                    )}
+                </div>
 
-                    /* Empty State */
-                    <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
-
-                        <BookOpen
-                            size={32}
-                            className="mx-auto mb-3 text-zinc-400"
+                {loading ? (
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        {Array.from({ length: 6 }).map((_, index) => (
+                            <KnowledgeSkeleton key={index} />
+                        ))}
+                    </div>
+                ) : error ? (
+                    <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center">
+                        <AlertCircle
+                            size={30}
+                            className="mx-auto mb-3 text-red-500"
                         />
 
-                        <h3 className="font-semibold text-zinc-800">
-                            Your library is empty
+                        <h3 className="font-semibold text-red-800">
+                            Something went wrong
                         </h3>
 
-                        <p className="mt-1 text-sm text-zinc-500">
-                            Start saving useful knowledge to build your personal library.
+                        <p className="mt-2 text-sm text-red-700">
+                            {error}
                         </p>
 
-                        <Link
-                            to="/knowledge/new"
-                            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+                        <button
+                            type="button"
+                            onClick={handleRetry}
+                            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
                         >
-                            <Plus size={16} />
-                            Add your first entry
-                        </Link>
+                            <RefreshCw size={15} />
+                            Try again
+                        </button>
                     </div>
+                ) : entries.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
+                        {hasActiveFilters ? (
+                            <>
+                                <FileSearch
+                                    size={34}
+                                    className="mx-auto mb-4 text-zinc-400"
+                                />
 
+                                <h3 className="font-semibold text-zinc-900">
+                                    Nothing found this time
+                                </h3>
+
+                                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+                                    We couldn't find anything matching your
+                                    search. Try different words or clear
+                                    your filters.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={handleClearFilters}
+                                    className="mt-5 inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                                >
+                                    <X size={15} />
+                                    Clear filters
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                                    <Inbox size={27} />
+                                </div>
+
+                                <h3 className="font-semibold text-zinc-900">
+                                    Make this space yours
+                                </h3>
+
+                                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+                                    Save an idea, a place you enjoyed, something
+                                    you learned or anything you don't want
+                                    to forget.
+                                </p>
+
+                                <Link
+                                    to="/knowledge/new"
+                                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                                >
+                                    <Plus size={16} />
+                                    Capture your first entry
+                                </Link>
+                            </>
+                        )}
+                    </div>
                 ) : (
-
-                    /* Knowledge Cards */
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                         {entries.map((entry) => (
                             <KnowledgeCard
@@ -259,34 +484,33 @@ const Knowledge = () => {
                     </div>
                 )}
 
-                {/* Pagination Controls */}
-                {!loading && pagination && pagination.totalPages > 1 && (
+                {/* Pagination */}
+                {!loading && !error && pagination && pagination.totalPages > 1 && (
                     <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-5 sm:flex-row">
-
-                        {/* Page Information */}
                         <p className="text-sm text-zinc-500">
-                            Showing page{" "}
-                            <span className="font-medium text-zinc-800">
+                            Page{" "}
+                            <span className="font-semibold text-zinc-800">
                                 {pagination.currentPage}
-                            </span>{" "}
-                            of{" "}
-                            <span className="font-medium text-zinc-800">
+                            </span>
+                            {" "}of{" "}
+                            <span className="font-semibold text-zinc-800">
                                 {pagination.totalPages}
                             </span>
-                            {" "}({pagination.totalEntries} entries)
+                            <span className="ml-1">
+                                · {pagination.totalEntries} saved entries
+                            </span>
                         </p>
 
-                        {/* Navigation Buttons */}
-                        <div className="flex items-center gap-3">
-
+                        <div className="flex items-center gap-2">
                             <button
                                 type="button"
                                 onClick={() =>
                                     setCurrentPage((prev) => Math.max(1, prev - 1))
                                 }
                                 disabled={!pagination.hasPreviousPage}
-                                className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
                             >
+                                <ChevronLeft size={16} />
                                 Previous
                             </button>
 
@@ -296,15 +520,14 @@ const Knowledge = () => {
                                     setCurrentPage((prev) => prev + 1)
                                 }
                                 disabled={!pagination.hasNextPage}
-                                className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 Next
+                                <ChevronRight size={16} />
                             </button>
-
                         </div>
                     </div>
                 )}
-
             </section>
         </div>
     );
